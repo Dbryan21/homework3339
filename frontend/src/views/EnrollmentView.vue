@@ -60,35 +60,20 @@ async function enroll() {
 }
 </script>
 <template>
-  <div class="page-head"><h1>Enrollments</h1><p>Register students for courses and look up a class roster.</p></div>
+  
   <Feedback :error="error" :success="success" />
   <p v-if="loading" class="card empty" role="status">Loading students and courses…</p>
   <div v-else-if="loadError" class="card empty"><Feedback :error="loadError" /><button class="secondary" @click="load">Retry</button></div>
   <div v-else class="layout">
-    <section class="card directory">
-      <header class="card-head"><h2>Course roster</h2>
-        <span v-if="rosterCourse && !rosterLoading && !rosterError" class="count">{{ roster.length }} enrolled</span>
-      </header>
-      <label class="search" for="roster-course">View course
-        <select id="roster-course" v-model="rosterCourse">
-          <option value="">Select a course</option>
-          <option v-for="row in records.courses" :key="row._id" :value="row._id">{{ row.id }} · {{ row.name }}</option>
-        </select>
-      </label>
-      <p v-if="rosterLoading" class="empty" role="status">Loading roster…</p>
-      <div v-else-if="rosterError" class="empty"><Feedback :error="rosterError" /><button class="secondary" @click="loadRoster(rosterCourse)">Retry</button></div>
-      <RecordTable v-else-if="roster.length" :rows="roster" :columns="studentFields" label="Enrolled students" />
-      <div v-else class="empty" role="status"><strong>{{ rosterCourse ? 'No students enrolled' : 'Select a course to view its roster' }}</strong></div>
-    </section>
-    <section class="card form-card"><h2>Enroll a student</h2>
+    <section class="card form-card"><h1>Enroll Student in Course</h1>
       <form @submit.prevent="enroll">
-        <label for="enroll-student">Student
+        <label class="field" for="enroll-student">Select Student:
           <select id="enroll-student" v-model="student" required :disabled="saving || !records.students.length">
             <option value="" disabled>Select a student</option>
             <option v-for="row in records.students" :key="row._id" :value="row._id">{{ row.name }} · {{ row.id }}</option>
           </select>
         </label>
-        <label for="enroll-course">Course
+        <label class="field" for="enroll-course">Select Course:
           <select id="enroll-course" v-model="course" required :disabled="saving || !records.courses.length">
             <option value="" disabled>Select a course</option>
             <option v-for="row in records.courses" :key="row._id" :value="row._id">{{ row.id }} · {{ row.name }}</option>
@@ -98,5 +83,22 @@ async function enroll() {
         <button class="primary" :disabled="saving || !student || !course">{{ saving ? 'Enrolling…' : 'Enroll student' }}</button>
       </form>
     </section>
+    <section class="card directory">
+      <header class="card-head"><h2>Students in Course</h2>
+        <span v-if="rosterCourse && !rosterLoading && !rosterError" class="count">{{ roster.length }} enrolled</span>
+      </header>
+      <label class="search" for="roster-course">Select Course:
+        <select id="roster-course" v-model="rosterCourse">
+          <option value="">Select a course</option>
+          <option v-for="row in records.courses" :key="row._id" :value="row._id">{{ row.id }} · {{ row.name }}</option>
+        </select>
+      </label>
+      <button :disabled="!rosterCourse" @click="loadRoster(rosterCourse)">List Students</button>
+      <p v-if="rosterLoading" class="empty" role="status">Loading roster…</p>
+      <div v-else-if="rosterError" class="empty"><Feedback :error="rosterError" /><button class="secondary" @click="loadRoster(rosterCourse)">Retry</button></div>
+      <RecordTable v-else-if="roster.length" :rows="roster" :columns="studentFields" label="Enrolled students" />
+      <div v-else class="empty" role="status"><strong>{{ rosterCourse ? 'No students enrolled' : 'Select a course to view its roster' }}</strong></div>
+    </section>
+
   </div>
 </template>

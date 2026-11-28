@@ -36,7 +36,7 @@ PORT=3000
 ## Using Registrar
 
 - **Students** — add a name, student ID, phone, and ZIP code. Search by any part of the name or ID. Phone numbers, ZIP codes, and student IDs are stored as text to preserve formatting and leading zeros.
-- **Courses** — add a course ID and name, search the catalog, or delete a course. Course IDs are trimmed and normalized to uppercase.
+- **Courses** — add a course ID and name, list the catalog, or delete a course. Course IDs are trimmed and normalized to uppercase.
 - **Enrollments** — select an existing student and course to register. The course roster updates after enrollment. Select another course under **View course** to inspect its roster.
 
 Deleting a student or course also deletes the associated enrollments. Other records remain available. Duplicate student IDs, course IDs, and student/course pairs are rejected.

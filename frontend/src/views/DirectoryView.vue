@@ -13,7 +13,8 @@ const columns = isStudents ? studentFields : courseFields
 const records = useRecords()
 const values = reactive({})
 const search = ref('')
-const term = computed(() => search.value.trim().toLowerCase())
+const submitted = ref('')
+const term = computed(() => submitted.value.trim().toLowerCase())
 const rows = computed(() => records[props.kind].filter(row =>
   !term.value || [row.name, row.id].some(value => value.toLowerCase().includes(term.value))
 ))
@@ -39,7 +40,7 @@ async function save() {
     await records.add(props.kind, values)
     success.value = 'Added ' + values.name.trim() + '.'
     for (const column of columns) values[column.key] = ''
-    search.value = ''
+    search.value = submitted.value = ''
   } catch (err) { error.value = err.message }
   finally { busy.value = false }
 }
@@ -56,33 +57,31 @@ async function remove(row) {
 }
 </script>
 <template>
-  <div class="page-head"><h1>{{ title }}</h1>
-    <p>{{ isStudents ? 'Find student contact details and manage registration records.' : 'Maintain the course catalog used for enrollment.' }}</p>
-  </div>
-  <Feedback :error="error" :success="success" />
-  <div class="layout">
-    <section class="card directory">
-      <header class="card-head"><h2>{{ isStudents ? 'Student directory' : 'Course catalog' }}</h2>
-        <span v-if="!loading && !loadError" class="count">{{ records[kind].length }} total</span>
-      </header>
-      <label class="search" :for="kind + '-search'">Search by {{ isStudents ? 'name or student ID' : 'course name or ID' }}
-        <input :id="kind + '-search'" v-model="search" type="search" :placeholder="isStudents ? 'Find a student…' : 'Find a course…'">
+  <section v-if="isStudents">
+    <h1>Search for a Student</h1>
+    <form @submit.prevent="submitted = search">
+      <label>Student Name: <input v-model="search" type="search"></label>
+      <button>Search</button>
+    </form>
+  </section>
+  <section>
+    <h1>{{ isStudents ? 'Add a Student' : 'Add a Course' }}</h1>
+    <form @submit.prevent="save">
+      <label v-for="field in columns" :key="field.key" class="field">{{ field.key === 'id' ? (isStudents ? 'ID' : 'Class ID') : (!isStudents ? 'Class Name' : field.label) }}:
+        <input :id="'add-' + field.key" v-model.trim="values[field.key]" :type="field.type || 'text'" required>
       </label>
-      <p v-if="loading" class="empty" role="status">Loading {{ kind }}…</p>
-      <div v-else-if="loadError" class="empty"><Feedback :error="loadError" /><button class="secondary" @click="load">Retry</button></div>
-      <RecordTable v-else-if="rows.length" :rows="rows" :columns="columns" :label="title" can-delete :busy="busy" @remove="remove" />
-      <div v-else class="empty" role="status"><strong>{{ term ? 'No matches found' : 'No ' + kind + ' yet' }}</strong>
-        <span>{{ term ? 'Try a different name or ID.' : 'Add a ' + noun + ' to see the record here.' }}</span>
-      </div>
-    </section>
-    <section class="card form-card">
-      <h2>Add a {{ noun }}</h2>
-      <form @submit.prevent="save">
-        <label v-for="field in columns" :key="field.key" :for="'add-' + field.key">{{ field.label }}
-          <input :id="'add-' + field.key" v-model.trim="values[field.key]" :type="field.type || 'text'" :placeholder="field.hint" required>
-        </label>
-        <button class="primary" :disabled="busy || loading || !!loadError">Add {{ noun }}</button>
-      </form>
-    </section>
-  </div>
+      <button :disabled="busy || loading || !!loadError">Add {{ isStudents ? 'Student' : 'Course' }}</button>
+    </form>
+    <Feedback :error="error" :success="success" />
+  </section>
+  <section>
+    <component :is="isStudents ? 'h2' : 'h1'">{{ isStudents ? 'Result:' : 'Courses List' }}</component>
+    <button v-if="!isStudents" :disabled="loading" @click="load">List Courses</button>
+    <p v-if="loading" role="status">Loading {{ kind }}…</p>
+    <div v-else-if="loadError"><Feedback :error="loadError" /><button @click="load">Retry</button></div>
+    <template v-else>
+      <RecordTable :rows="rows" :columns="columns" :label="title" can-delete :busy="busy" @remove="remove" />
+      <p v-if="!rows.length" role="status">{{ term ? 'No matches found' : 'No ' + kind + ' yet' }}</p>
+    </template>
+  </section>
 </template>
